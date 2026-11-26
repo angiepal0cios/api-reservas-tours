@@ -27,7 +27,7 @@ function toTour(row) {
 }
 
 export const toursRepository = {
-  findAll({ location, page, limit }) {
+  async findAll({ location, page, limit }) {
     const where = location ? 'WHERE location LIKE ?' : '';
     const params = location ? [`%${location}%`] : [];
     const { total } = db.prepare(`SELECT COUNT(*) AS total FROM tours ${where}`).get(...params);
@@ -37,11 +37,15 @@ export const toursRepository = {
     return { data: rows.map(toTour), page, limit, total };
   },
 
-  findById(id) {
+  async findById(id) {
     return toTour(db.prepare('SELECT * FROM tours WHERE id = ?').get(id));
   },
 
-  create(tour) {
+  async count() {
+    return db.prepare('SELECT COUNT(*) AS total FROM tours').get().total;
+  },
+
+  async create(tour) {
     const result = db
       .prepare(
         `INSERT INTO tours (title, description, location, price, duration_hours, capacity, image_url)
@@ -59,7 +63,7 @@ export const toursRepository = {
     return toursRepository.findById(Number(result.lastInsertRowid));
   },
 
-  update(id, changes) {
+  async update(id, changes) {
     // Solo se arma el SET con columnas conocidas: nunca se concatena texto que venga del usuario.
     const entries = Object.entries(changes).filter(([key, value]) => key in COLUMNS && value !== undefined);
     if (entries.length > 0) {
@@ -69,7 +73,7 @@ export const toursRepository = {
     return toursRepository.findById(id);
   },
 
-  delete(id) {
+  async delete(id) {
     return db.prepare('DELETE FROM tours WHERE id = ?').run(id).changes > 0;
   },
 };

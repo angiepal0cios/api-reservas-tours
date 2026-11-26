@@ -1,9 +1,8 @@
 // Datos iniciales: un usuario administrador (desde .env) y algunos tours de ejemplo.
-import { db } from './database.js';
+// Funciona igual con SQLite y con DynamoDB porque solo usa los repositorios.
 import { config } from '../config.js';
 import { hashPassword } from '../utils/password.js';
-import { usersRepository } from '../modules/users/users.repository.js';
-import { toursRepository } from '../modules/tours/tours.repository.js';
+import { usersRepository, toursRepository } from '../repositories/index.js';
 
 const SAMPLE_TOURS = [
   {
@@ -42,8 +41,8 @@ const SAMPLE_TOURS = [
 
 export async function seedDatabase() {
   const { email, password } = config.admin;
-  if (email && password && !usersRepository.findByEmail(email)) {
-    usersRepository.create({
+  if (email && password && !(await usersRepository.findByEmail(email))) {
+    await usersRepository.create({
       name: 'Administrador',
       email,
       passwordHash: await hashPassword(password),
@@ -52,9 +51,8 @@ export async function seedDatabase() {
     console.log(`Usuario admin creado: ${email}`);
   }
 
-  const { total } = db.prepare('SELECT COUNT(*) AS total FROM tours').get();
-  if (total === 0) {
-    for (const tour of SAMPLE_TOURS) toursRepository.create(tour);
+  if ((await toursRepository.count()) === 0) {
+    for (const tour of SAMPLE_TOURS) await toursRepository.create(tour);
     console.log(`${SAMPLE_TOURS.length} tours de ejemplo creados`);
   }
 }

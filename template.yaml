@@ -1,0 +1,141 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  API de reservas de tours: Express corriendo en AWS Lambda, expuesta con
+  API Gateway (HTTP API) y con los datos en DynamoDB.
+
+Parameters:
+  JwtSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Clave para firmar los tokens JWT (mínimo 32 caracteres).
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+    Description: Dominio del frontend que puede llamar a la API (CORS). Ej. https://xxxx.cloudfront.net
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 10
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: API de reservas de tours (Express)
+      CodeUri: .
+      Handler: src/lambda.handler
+      Environment:
+        Variables:
+          NODE_ENV: production
+          DB_DRIVER: dynamodb
+          TABLE_PREFIX: !Ref AWS::StackName
+          JWT_SECRET: !Ref JwtSecret
+      # Permisos mínimos: la función solo puede leer y escribir en sus propias tablas.
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref UsersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref ToursTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref BookingsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref CountersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref SlotsTable }
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowHeaders: [content-type, authorization]
+        AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+        MaxAge: 600
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ApiFunction}
+      RetentionInDays: 14
+
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-users
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: N }
+        - { AttributeName: email, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: email-index
+          KeySchema: [{ AttributeName: email, KeyType: HASH }]
+          Projection: { ProjectionType: ALL }
+
+  ToursTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-tours
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: N }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+
+  BookingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-bookings
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: N }
+        - { AttributeName: userId, AttributeType: N }
+        - { AttributeName: tourId, AttributeType: N }
+        - { AttributeName: tourDate, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: user-index
+          KeySchema:
+            - { AttributeName: userId, KeyType: HASH }
+            - { AttributeName: tourDate, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+        - IndexName: tour-index
+          KeySchema: [{ AttributeName: tourId, KeyType: HASH }]
+          Projection: { ProjectionType: KEYS_ONLY }
+
+  CountersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-counters
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: name, AttributeType: S }
+      KeySchema:
+        - { AttributeName: name, KeyType: HASH }
+
+  SlotsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-slots
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: slot, AttributeType: S }
+      KeySchema:
+        - { AttributeName: slot, KeyType: HASH }
+
+Outputs:
+  ApiUrl:
+    Description: URL base de la API (las rutas empiezan con /api)
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  TablePrefix:
+    Description: Prefijo de las tablas de DynamoDB (úsalo como TABLE_PREFIX para cargar los datos iniciales)
+    Value: !Ref AWS::StackName

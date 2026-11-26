@@ -1,6 +1,6 @@
 import { HttpError } from '../../utils/httpError.js';
-import { bookingsRepository } from './bookings.repository.js';
-import { toursRepository } from '../tours/tours.repository.js';
+import { bookingsRepository, toursRepository } from '../../repositories/index.js';
+import { CapacityError } from '../../repositories/errors.js';
 
 // Fecha de hoy en hora de Lima, en formato AAAA-MM-DD.
 function todayInLima() {
@@ -8,38 +8,46 @@ function todayInLima() {
 }
 
 export const bookingsService = {
-  create(userId, { tourId, tourDate, people }) {
-    const tour = toursRepository.findById(tourId);
+  async create(userId, { tourId, tourDate, people }) {
+    const tour = await toursRepository.findById(tourId);
     if (!tour) throw new HttpError(404, 'Tour no encontrado');
 
     if (tourDate < todayInLima()) {
       throw new HttpError(400, 'No puedes reservar para una fecha pasada');
     }
 
-    // Revisar cupos y crear la reserva ocurre sin pausas (SQLite síncrono),
-    // así dos peticiones no pueden reservar el mismo último cupo.
-    const available = tour.capacity - bookingsRepository.peopleBooked(tourId, tourDate);
-    if (people > available) {
-      throw new HttpError(409, `Solo quedan ${available} cupos para esa fecha`);
-    }
-
     const totalPrice = Math.round(tour.price * people * 100) / 100;
-    return bookingsRepository.create({ userId, tourId, tourDate, people, totalPrice });
+    try {
+      // El repositorio revisa los cupos y crea la reserva de forma atómica (transacción).
+      return await bookingsRepository.create({
+        userId,
+        tourId,
+        tourTitle: tour.title,
+        tourDate,
+        people,
+        totalPrice,
+        capacity: tour.capacity,
+      });
+    } catch (error) {
+      if (error instanceof CapacityError) {
+        throw new HttpError(409, `Solo quedan ${error.available} cupos para esa fecha`);
+      }
+      throw error;
+    }
   },
 
   listForUser(userId) {
     return bookingsRepository.findByUser(userId);
   },
 
-  cancel(user, bookingId) {
-    const booking = bookingsRepository.findById(bookingId);
+  async cancel(user, bookingId) {
+    const booking = await bookingsRepository.findById(bookingId);
     // Si la reserva es de otra persona respondemos 404, para no revelar que existe.
     if (!booking || (booking.userId !== user.id && user.role !== 'admin')) {
       throw new HttpError(404, 'Reserva no encontrada');
     }
-    if (booking.status === 'cancelled') {
-      throw new HttpError(409, 'La reserva ya está cancelada');
-    }
-    return bookingsRepository.updateStatus(bookingId, 'cancelled');
+    const cancelled = booking.status === 'confirmed' ? await bookingsRepository.cancel(booking) : null;
+    if (!cancelled) throw new HttpError(409, 'La reserva ya está cancelada');
+    return cancelled;
   },
 };

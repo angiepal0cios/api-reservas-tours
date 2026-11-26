@@ -10,7 +10,7 @@ export const authController = {
     res.json(await authService.login(req.validated.body));
   },
 
-  me(req, res) {
-    res.json(authService.me(req.user.id));
+  async me(req, res) {
+    res.json(await authService.me(req.user.id));
   },
 };

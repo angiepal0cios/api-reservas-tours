@@ -1,15 +1,15 @@
 import { bookingsService } from './bookings.service.js';
 
 export const bookingsController = {
-  create(req, res) {
-    res.status(201).json(bookingsService.create(req.user.id, req.validated.body));
+  async create(req, res) {
+    res.status(201).json(await bookingsService.create(req.user.id, req.validated.body));
   },
 
-  listMine(req, res) {
-    res.json(bookingsService.listForUser(req.user.id));
+  async listMine(req, res) {
+    res.json(await bookingsService.listForUser(req.user.id));
   },
 
-  cancel(req, res) {
-    res.json(bookingsService.cancel(req.user, req.validated.params.id));
+  async cancel(req, res) {
+    res.json(await bookingsService.cancel(req.user, req.validated.params.id));
   },
 };

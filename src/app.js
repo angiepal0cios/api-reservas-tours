@@ -10,6 +10,11 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+
+  // Preflight de CORS: el navegador pregunta con OPTIONS antes de enviar la petición real.
+  // En AWS, API Gateway agrega los headers de CORS; aquí solo respondemos sin pedir token.
+  app.use((req, res, next) => (req.method === 'OPTIONS' ? res.sendStatus(204) : next()));
+
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

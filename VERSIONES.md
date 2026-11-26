@@ -9,6 +9,14 @@ Revisado el 2026-11-26 contra el registro oficial de npm. Instalado con `--save-
 | zod | 4.6.7 | 2026-10-12 | MIT | `sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==` |
 | jsonwebtoken | 9.0.3 | 2025-12-04 | MIT | `sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==` |
 
+| @aws-sdk/client-dynamodb | 3.1167.0 | 2026-11-11 | Apache-2.0 | ver `package-lock.json` |
+| @aws-sdk/lib-dynamodb | 3.1167.0 | 2026-11-11 | Apache-2.0 | ver `package-lock.json` |
+| serverless-http | 4.0.0 | 2025-09-01 | MIT | ver `package-lock.json` |
+
+El SDK de AWS publica versiones casi a diario: se fijó la más reciente con al menos 2 semanas (la última disponible era 3.1178.0).
+
+**Herramientas:** AWS CLI 2.42.4, AWS SAM CLI 1.174.1. **Runtime de Lambda:** `nodejs24.x` (arm64).
+
 **`npm audit` (2026-11-26):** 0 vulnerabilidades.
 
 ## Dependencias que no se agregaron (porque Node ya lo trae)

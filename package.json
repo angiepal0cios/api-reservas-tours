@@ -1,0 +1,21 @@
+{
+  "name": "api-reservas-tours",
+  "version": "0.1.0",
+  "description": "API REST para reservas de tours (Node.js + Express + SQLite)",
+  "type": "module",
+  "main": "src/server.js",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "5.3.0",
+    "jsonwebtoken": "9.0.3",
+    "zod": "4.6.7"
+  }
+}

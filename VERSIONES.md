@@ -1,0 +1,22 @@
+# Versiones de dependencias
+
+Revisado el 2026-11-26 contra el registro oficial de npm. Instalado con `--save-exact --ignore-scripts`.
+
+| Componente | Versión | Publicada | Licencia | Integridad (package-lock, SHA-512) |
+|---|---|---|---|---|
+| Node.js | 26.13.1 (LTS) | — | MIT | — |
+| express | 5.3.0 | 2026-10-09 | MIT | `sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==` |
+| zod | 4.6.7 | 2026-10-12 | MIT | `sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==` |
+| jsonwebtoken | 9.0.3 | 2025-12-04 | MIT | `sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==` |
+
+**`npm audit` (2026-11-26):** 0 vulnerabilidades.
+
+## Dependencias que no se agregaron (porque Node ya lo trae)
+- Base de datos: `node:sqlite` en lugar de Prisma o better-sqlite3.
+- Hash de contraseñas: `crypto.scrypt` en lugar de bcrypt.
+- Variables de entorno: `--env-file` en lugar de dotenv.
+- Recarga en desarrollo: `node --watch` en lugar de nodemon.
+
+## Revisión periódica
+- Ejecuta `.\revisar-dependencias.ps1` una vez al mes.
+- En GitHub, Dependabot (`.github/dependabot.yml`) abrirá PRs con las actualizaciones.

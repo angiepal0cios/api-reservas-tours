@@ -1,0 +1,8 @@
+# Revisión automática mensual de dependencias cuando el proyecto esté en GitHub.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5

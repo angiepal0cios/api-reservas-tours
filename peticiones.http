@@ -1,0 +1,71 @@
+# Peticiones de prueba. En VS Code instala la extensión "REST Client" (de Huachao Mao)
+# y haz clic en "Send Request" encima de cada una.
+
+@base = http://localhost:3000/api
+# Pega aquí el token que te devuelve el login o el registro:
+@token = PEGA_AQUI_TU_TOKEN
+
+### Estado de la API
+GET {{base}}/health
+
+### Registrarse
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Cliente de Prueba",
+  "email": "cliente@reservas.test",
+  "password": "password-de-prueba"
+}
+
+### Iniciar sesión
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "cliente@reservas.test",
+  "password": "password-de-prueba"
+}
+
+### Mi perfil
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### Listar tours (con filtro y paginación)
+GET {{base}}/tours?location=ica&page=1&limit=10
+
+### Ver un tour
+GET {{base}}/tours/1
+
+### Reservar un tour
+POST {{base}}/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tourId": 1,
+  "tourDate": "2026-12-20",
+  "people": 2
+}
+
+### Mis reservas
+GET {{base}}/bookings/me
+Authorization: Bearer {{token}}
+
+### Cancelar una reserva
+PATCH {{base}}/bookings/1/cancel
+Authorization: Bearer {{token}}
+
+### Crear un tour (requiere token de admin)
+POST {{base}}/tours
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Cañón del Colca 2 días",
+  "description": "Mirador Cruz del Cóndor y baños termales.",
+  "location": "Arequipa",
+  "price": 350,
+  "durationHours": 36,
+  "capacity": 16
+}

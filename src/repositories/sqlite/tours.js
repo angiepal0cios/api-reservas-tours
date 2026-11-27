@@ -27,15 +27,33 @@ function toTour(row) {
 }
 
 export const toursRepository = {
-  async findAll({ location, page, limit }) {
-    const where = location ? 'WHERE location LIKE ?' : '';
-    const params = location ? [`%${location}%`] : [];
+  async findAll({ location, minPrice, maxPrice, page, limit }) {
+    // Cada filtro que venga agrega su condición y su valor, en el mismo orden.
+    const conditions = [];
+    const params = [];
+
+    if (location) {
+      conditions.push('location LIKE ?');
+      params.push(`%${location}%`);
+    }
+    if (minPrice !== undefined) {
+      conditions.push('price >= ?');
+      params.push(minPrice);
+    }
+    if (maxPrice !== undefined) {
+      conditions.push('price <= ?');
+      params.push(maxPrice);
+    }
+
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
     const { total } = db.prepare(`SELECT COUNT(*) AS total FROM tours ${where}`).get(...params);
     const rows = db
       .prepare(`SELECT * FROM tours ${where} ORDER BY id LIMIT ? OFFSET ?`)
       .all(...params, limit, (page - 1) * limit);
     return { data: rows.map(toTour), page, limit, total };
   },
+  
 
   async findById(id) {
     return toTour(db.prepare('SELECT * FROM tours WHERE id = ?').get(id));

@@ -21,12 +21,20 @@ function toTour(item) {
 export const toursRepository = {
   // El catálogo es pequeño, así que se lee completo y se filtra y pagina en memoria.
   // Con miles de tours convendría un índice por ubicación o un buscador como OpenSearch.
-  async findAll({ location, page, limit }) {
+  async findAll({ location, minPrice, maxPrice, page, limit }) {
     let items = await scanAll({ command: (input) => new ScanCommand(input), input: { TableName: TABLES.tours } });
     if (location) {
       const search = location.toLowerCase();
       items = items.filter((tour) => tour.location.toLowerCase().includes(search));
     }
+    if (minPrice !== undefined) {
+      items = items.filter((tour) => tour.price >= minPrice);
+    }
+    if (maxPrice !== undefined) {
+      items = items.filter((tour) => tour.price <= maxPrice);
+    }
+
+
     items.sort((a, b) => a.id - b.id);
     const start = (page - 1) * limit;
     return { data: items.slice(start, start + limit).map(toTour), page, limit, total: items.length };

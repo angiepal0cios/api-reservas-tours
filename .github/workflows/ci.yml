@@ -1,0 +1,31 @@
+# Corre en cada pull request y en cada cambio a main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Permisos mínimos: el flujo solo necesita leer el código.
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Las acciones se fijan por commit, no por etiqueta: una etiqueta se puede mover a otro código.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.23.0
+          cache: npm
+      - name: Instalar dependencias exactas del lockfile
+        run: npm ci --ignore-scripts
+      - name: Pruebas
+        run: npm test
+      - name: Vulnerabilidades conocidas
+        run: npm audit --audit-level=high

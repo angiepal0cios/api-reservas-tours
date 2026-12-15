@@ -1,5 +1,7 @@
 # API de Reservas de Tours
 
+[![CI](https://github.com/angiepal0cios/api-reservas-tours/actions/workflows/ci.yml/badge.svg)](https://github.com/angiepal0cios/api-reservas-tours/actions/workflows/ci.yml)
+
 API REST para un sistema de reservas de tours turísticos en Perú. La hice para practicar **Node.js, Express, Docker y AWS serverless**.
 
 **Stack:** Node.js · Express 5 · Zod · JWT · SQLite (`node:sqlite`) · **AWS Lambda · API Gateway · DynamoDB · SAM**
@@ -118,9 +120,28 @@ Requisitos: AWS CLI (con `aws login`), AWS SAM CLI y un archivo `.env.aws` (no s
 npm run seed:aws          # carga el admin y los tours de ejemplo en DynamoDB
 ```
 
+## Pruebas
+
+```bash
+npm test
+```
+
+Son pruebas de integración: levantan la API completa con una base SQLite en memoria y le hacen peticiones HTTP reales. Usan `node:test`, que ya viene con Node, así que no agregan dependencias.
+
+| Archivo | Qué comprueba |
+|---|---|
+| `test/auth.test.js` | Registro, login, tokens alterados y que nadie pueda registrarse como admin |
+| `test/tours.test.js` | Permisos, validación, filtros y que la búsqueda no permita inyección SQL |
+| `test/bookings.test.js` | Precio calculado en el servidor, cupos, cancelación y privacidad entre usuarios |
+
+**Integración continua:** [GitHub Actions](.github/workflows/ci.yml) corre las pruebas y `npm audit` en cada pull request y en cada cambio a `main`.
+
+**Lo que aún no cubren:** los repositorios de DynamoDB. Las pruebas usan SQLite, donde las reservas de un mismo proceso se atienden una por una; la transacción condicional de DynamoDB necesita su propia prueba.
+
 ## Próximos pasos
 - [x] Frontend en React ([web-reservas-tours](https://github.com/angiepal0cios/web-reservas-tours))
 - [x] Despliegue serverless en AWS (Lambda + API Gateway + DynamoDB)
 - [ ] Reseñas con análisis de sentimiento (Amazon Transcribe + Comprehend)
 - [ ] Docker + `docker compose`
-- [ ] Pruebas automatizadas
+- [x] Pruebas automatizadas e integración continua (GitHub Actions)
+- [ ] Probar los repositorios de DynamoDB con DynamoDB Local

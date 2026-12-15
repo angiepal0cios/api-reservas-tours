@@ -19,10 +19,21 @@ El SDK de AWS publica versiones casi a diario: se fijó la más reciente con al 
 
 **`npm audit` (2026-11-26):** 0 vulnerabilidades.
 
+**GitHub Actions (revisado el 2026-12-15):** fijadas por commit, con al menos 2 semanas de publicadas.
+
+| Acción | Versión | Publicada |
+|---|---|---|
+| actions/checkout | 7.0.1 | 2026-07-17 |
+| actions/setup-node | 7.1.0 | 2026-10-07 |
+| Node.js (en CI) | 24.23.0 (LTS, la misma línea que Lambda) | 2026-12-01 |
+
+**`npm audit` (2026-12-15):** 0 vulnerabilidades.
+
 ## Dependencias que no se agregaron (porque Node ya lo trae)
 - Base de datos: `node:sqlite` en lugar de Prisma o better-sqlite3.
 - Hash de contraseñas: `crypto.scrypt` en lugar de bcrypt.
 - Variables de entorno: `--env-file` en lugar de dotenv.
+- Pruebas: `node:test` en lugar de Jest o Vitest.
 - Recarga en desarrollo: `node --watch` en lugar de nodemon.
 
 ## Revisión periódica
